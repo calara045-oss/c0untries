@@ -5,6 +5,7 @@ import SearchCountries from "./SearchCountries";
 import FilterByRegion from "./FilterByRegion";
 import Pagination from "./Pagination";
 import SortCountries from "./SortCountries";
+import LoadingComponent from "./LoadingComponent";
 
 const Body = () => {
   const [countries, setCountries] = useState([]);
@@ -14,18 +15,21 @@ const Body = () => {
   const [regionFilter, setRegionFilter] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const countriesPerPage = 12;
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const loadCountries = async () => {
       try {
         const res = await fetch(
-          "https://restcountries.com/v3.1/all?fields=flags,name,population,area,independent,unMember,region,subregion",
+          "https://restcountries.com/v3.1/all?fields=flags,name,population,area,independent,unMember,region,subregion,cca3",
         );
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
         setCountries(json);
       } catch (err) {
         console.error("Failed to load countries:", err);
+      } finally {
+        setLoading(false);
       }
     };
 
@@ -78,6 +82,7 @@ const Body = () => {
     // 3. Apply Sorting
     // We create a shallow copy [...result] so we don't mutate the original array
     result = [...result];
+
     switch (sortBy) {
       case "plh": // Population: Low to High
         return result.sort((a, b) => a.population - b.population);
@@ -106,6 +111,8 @@ const Body = () => {
       totalPages: Math.ceil(displayedCountries.length / countriesPerPage),
     };
   }, [displayedCountries, currentPage]);
+
+  // if (loading) return <LoadingComponent />;
 
   return (
     <div className="bg-[#1C1D1F] px-4 py-8 w-[95%] mx-auto rounded-2xl -mt-31 z-10 relative text-amber-50 lg:w-11/12 lg:px-8 lg:py-6 shadow shadow-amber-50/10 lg:-mt-16">
@@ -180,12 +187,18 @@ const Body = () => {
         </aside>
 
         <div className="grow">
-          <CountriesList countries={paginatedCountries} />
-          <Pagination
-            totalPages={totalPages}
-            currentPage={currentPage}
-            onPageChange={setCurrentPage}
-          />
+          {loading ? (
+            <LoadingComponent />
+          ) : (
+            <>
+              <CountriesList countries={paginatedCountries} />
+              <Pagination
+                totalPages={totalPages}
+                currentPage={currentPage}
+                onPageChange={setCurrentPage}
+              />
+            </>
+          )}
         </div>
       </div>
     </div>

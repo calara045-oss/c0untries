@@ -1,13 +1,14 @@
 import React from "react";
-import Header from "./components/Header";
-import Body from "./components/Body";
+import Home from "./pages/Home";
+import { Route, Routes } from "react-router-dom";
+import CountryDetail from "./pages/CountryDetail";
 
 const App = () => {
   return (
-    <div className="pb-8 bg-[#1C1D1F] min-h-screen">
-      <Header />
-      <Body />
-    </div>
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/country/:countryId" element={<CountryDetail />} />
+    </Routes>
   );
 };
 
