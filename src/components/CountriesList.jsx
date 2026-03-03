@@ -10,9 +10,10 @@ const CountriesList = ({ countries }) => {
             <th className="pb-3 pe-4 font-medium">Name</th>
             {/* Added text-right for numbers, which is standard for tables */}
             <th className="pb-3 pe-4 font-medium text-right">Population</th>
-            <th className="pb-3 font-medium text-right">
+            <th className="pb-3 pe-4 font-medium text-right">
               Area (km<sup>2</sup>)
             </th>
+            <th className="pb-3 font-medium">Region</th>
           </tr>
         </thead>
         <tbody>
@@ -30,9 +31,10 @@ const CountriesList = ({ countries }) => {
               <td className="py-4 pe-4 text-right">
                 {country.population.toLocaleString()}
               </td>
-              <td className="py-4 text-right">
+              <td className="py-4 pe-4 text-right">
                 {country.area.toLocaleString()}
               </td>
+              <td className="py-4">{country.region}</td>
             </tr>
           ))}
         </tbody>

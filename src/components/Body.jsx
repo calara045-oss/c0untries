@@ -1,18 +1,19 @@
 import React, { useEffect, useMemo, useState } from "react";
-import searchIcon from "../assets/Search.svg";
 import CountriesList from "./CountriesList";
 import FilterCheckbox from "./FilterCheckbox";
+import SearchCountries from "./SearchCountries";
 
 const Body = () => {
   const [countries, setCountries] = useState([]);
   const [filters, setFilters] = useState([]);
   const [sortBy, setSortBy] = useState("plh");
+  const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
     const loadCountries = async () => {
       try {
         const res = await fetch(
-          "https://restcountries.com/v3.1/all?fields=flags,name,population,area,independent,unMember",
+          "https://restcountries.com/v3.1/all?fields=flags,name,population,area,independent,unMember,region,subregion",
         );
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
@@ -40,7 +41,20 @@ const Body = () => {
   const displayedCountries = useMemo(() => {
     let result = countries;
 
-    // 1. Apply Filters
+    // 1. Apply Search Filter
+    if (searchTerm) {
+      const lowerSearchTerm = searchTerm.toLowerCase();
+      result = result.filter((country) => {
+        const { name, region, subregion } = country;
+        return (
+          name.common.toLowerCase().includes(lowerSearchTerm) ||
+          (region && region.toLowerCase().includes(lowerSearchTerm)) ||
+          (subregion && subregion.toLowerCase().includes(lowerSearchTerm))
+        );
+      });
+    }
+
+    // 2. Apply Filters
     if (filters.includes("independent")) {
       result = result.filter((country) => country.independent);
     }
@@ -49,7 +63,7 @@ const Body = () => {
       result = result.filter((country) => country.unMember);
     }
 
-    // 2. Apply Sorting
+    // 3. Apply Sorting
     // We create a shallow copy [...result] so we don't mutate the original array
     result = [...result];
     switch (sortBy) {
@@ -70,7 +84,7 @@ const Body = () => {
           b.name.common.localeCompare(a.name.common),
         );
     }
-  }, [countries, filters, sortBy]);
+  }, [countries, filters, sortBy, searchTerm]);
 
   return (
     <div className="bg-[#1C1D1F] px-4 py-8 w-[95%] mx-auto rounded-2xl -mt-31 z-10 relative text-amber-50 lg:w-11/12 lg:px-8 lg:py-6">
@@ -78,30 +92,22 @@ const Body = () => {
         <h2 className="font-semibold">
           Found {displayedCountries.length} countries
         </h2>
-        <div className="relative mt-8 lg:w-80 lg:mt-0">
-          <input
-            type="search"
-            placeholder="Search by Name, Region, Subregion"
-            className="min-w-full bg-[#282b30] py-3 pe-2 ps-10 text-sm rounded-xl font-semibold"
-          />
-          <img
-            src={searchIcon}
-            alt="Search Icon"
-            className="absolute top-1/2 transform -translate-y-1/2 left-2"
-          />
-        </div>
+        <SearchCountries setSearchTerm={setSearchTerm} />
       </div>
 
       {/* Sidebar + Body */}
       <div>
         <aside>
           <div className="mt-8">
-            <label htmlFor="" className="block text-sm font-semibold mb-2">
+            <label
+              htmlFor="sortCountries"
+              className="block text-sm font-semibold mb-2"
+            >
               Sort by
             </label>
             <select
-              name=""
-              id=""
+              name="sortCountries"
+              id="sortCountries"
               className="w-full border rounded-lg p-3 font-semibold bg-[#1c1d1f]"
               onChange={handleSorting}
             >
