@@ -2,12 +2,14 @@ import React, { useEffect, useMemo, useState } from "react";
 import CountriesList from "./CountriesList";
 import FilterCheckbox from "./FilterCheckbox";
 import SearchCountries from "./SearchCountries";
+import FilterByRegion from "./FilterByRegion";
 
 const Body = () => {
   const [countries, setCountries] = useState([]);
   const [filters, setFilters] = useState([]);
   const [sortBy, setSortBy] = useState("plh");
   const [searchTerm, setSearchTerm] = useState("");
+  const [regionFilter, setRegionFilter] = useState([]);
 
   useEffect(() => {
     const loadCountries = async () => {
@@ -55,6 +57,12 @@ const Body = () => {
     }
 
     // 2. Apply Filters
+    if (regionFilter.length > 0) {
+      result = result.filter((country) =>
+        regionFilter.includes(country.region),
+      );
+    }
+
     if (filters.includes("independent")) {
       result = result.filter((country) => country.independent);
     }
@@ -84,7 +92,7 @@ const Body = () => {
           b.name.common.localeCompare(a.name.common),
         );
     }
-  }, [countries, filters, sortBy, searchTerm]);
+  }, [countries, filters, sortBy, searchTerm, regionFilter]);
 
   return (
     <div className="bg-[#1C1D1F] px-4 py-8 w-[95%] mx-auto rounded-2xl -mt-31 z-10 relative text-amber-50 lg:w-11/12 lg:px-8 lg:py-6">
@@ -121,18 +129,37 @@ const Body = () => {
           </div>
 
           <div className="mt-7">
-            <label htmlFor="" className="block text-sm font-semibold mb-2">
-              Region
-            </label>
             <div className="flex flex-wrap gap-2">
-              <button className="font-semibold p-2 rounded-xl">Americas</button>
-              <button className="font-semibold p-2 rounded-xl">
-                Antarctic
-              </button>
-              <button className="font-semibold p-2 rounded-xl">Africa</button>
-              <button className="font-semibold p-2 rounded-xl">Asia</button>
-              <button className="font-semibold p-2 rounded-xl">Europe</button>
-              <button className="font-semibold p-2 rounded-xl">Oceania</button>
+              <FilterByRegion
+                region="Americas"
+                isChecked={regionFilter.includes("Americas")}
+                setRegionFilter={setRegionFilter}
+              />
+              <FilterByRegion
+                region="Antarctic"
+                isChecked={regionFilter.includes("Antarctic")}
+                setRegionFilter={setRegionFilter}
+              />
+              <FilterByRegion
+                region="Africa"
+                isChecked={regionFilter.includes("Africa")}
+                setRegionFilter={setRegionFilter}
+              />
+              <FilterByRegion
+                region="Asia"
+                isChecked={regionFilter.includes("Asia")}
+                setRegionFilter={setRegionFilter}
+              />
+              <FilterByRegion
+                region="Europe"
+                isChecked={regionFilter.includes("Europe")}
+                setRegionFilter={setRegionFilter}
+              />
+              <FilterByRegion
+                region="Oceania"
+                isChecked={regionFilter.includes("Oceania")}
+                setRegionFilter={setRegionFilter}
+              />
             </div>
           </div>
 
