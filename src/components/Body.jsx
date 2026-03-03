@@ -3,6 +3,8 @@ import CountriesList from "./CountriesList";
 import FilterCheckbox from "./FilterCheckbox";
 import SearchCountries from "./SearchCountries";
 import FilterByRegion from "./FilterByRegion";
+import Pagination from "./Pagination";
+import SortCountries from "./SortCountries";
 
 const Body = () => {
   const [countries, setCountries] = useState([]);
@@ -10,6 +12,8 @@ const Body = () => {
   const [sortBy, setSortBy] = useState("plh");
   const [searchTerm, setSearchTerm] = useState("");
   const [regionFilter, setRegionFilter] = useState([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const countriesPerPage = 12;
 
   useEffect(() => {
     const loadCountries = async () => {
@@ -94,8 +98,17 @@ const Body = () => {
     }
   }, [countries, filters, sortBy, searchTerm, regionFilter]);
 
+  const { paginatedCountries, totalPages } = useMemo(() => {
+    const lastIndex = currentPage * countriesPerPage;
+    const firstIndex = lastIndex - countriesPerPage;
+    return {
+      paginatedCountries: displayedCountries.slice(firstIndex, lastIndex),
+      totalPages: Math.ceil(displayedCountries.length / countriesPerPage),
+    };
+  }, [displayedCountries, currentPage]);
+
   return (
-    <div className="bg-[#1C1D1F] px-4 py-8 w-[95%] mx-auto rounded-2xl -mt-31 z-10 relative text-amber-50 lg:w-11/12 lg:px-8 lg:py-6">
+    <div className="bg-[#1C1D1F] px-4 py-8 w-[95%] mx-auto rounded-2xl -mt-31 z-10 relative text-amber-50 lg:w-11/12 lg:px-8 lg:py-6 shadow shadow-amber-50/10 lg:-mt-16">
       <div className="lg:flex lg:items-center lg:justify-between">
         <h2 className="font-semibold">
           Found {displayedCountries.length} countries
@@ -107,25 +120,7 @@ const Body = () => {
       <div className="lg:flex lg:gap-8">
         <aside className="lg:max-w-65">
           <div className="mt-8">
-            <label
-              htmlFor="sortCountries"
-              className="block text-sm font-semibold mb-2"
-            >
-              Sort by
-            </label>
-            <select
-              name="sortCountries"
-              id="sortCountries"
-              className="w-full border rounded-lg p-3 font-semibold bg-[#1c1d1f]"
-              onChange={handleSorting}
-            >
-              <option value="plh">Population (Low → High)</option>
-              <option value="alh">Area (Low → High)</option>
-              <option value="nza">Name (Z → A)</option>
-              <option value="phl">Population (High → Low)</option>
-              <option value="ahl">Area (High → Low)</option>
-              <option value="naz">Name (A → Z)</option>
-            </select>
+            <SortCountries handleSorting={handleSorting} />
           </div>
 
           <div className="mt-7">
@@ -184,7 +179,14 @@ const Body = () => {
           </div>
         </aside>
 
-        <CountriesList countries={displayedCountries} />
+        <div className="grow">
+          <CountriesList countries={paginatedCountries} />
+          <Pagination
+            totalPages={totalPages}
+            currentPage={currentPage}
+            onPageChange={setCurrentPage}
+          />
+        </div>
       </div>
     </div>
   );
