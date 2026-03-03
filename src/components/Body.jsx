@@ -1,0 +1,160 @@
+import React, { useEffect, useMemo, useState } from "react";
+import searchIcon from "../assets/Search.svg";
+import CountriesList from "./CountriesList";
+import FilterCheckbox from "./FilterCheckbox";
+
+const Body = () => {
+  const [countries, setCountries] = useState([]);
+  const [filters, setFilters] = useState([]);
+  const [sortBy, setSortBy] = useState("plh");
+
+  useEffect(() => {
+    const loadCountries = async () => {
+      try {
+        const res = await fetch(
+          "https://restcountries.com/v3.1/all?fields=flags,name,population,area,independent,unMember",
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        setCountries(json);
+      } catch (err) {
+        console.error("Failed to load countries:", err);
+      }
+    };
+
+    loadCountries();
+  }, []);
+
+  const handleSorting = (e) => setSortBy(e.target.value);
+
+  const handleFilters = (value) => {
+    setFilters((prev) =>
+      prev.includes(value)
+        ? prev.filter((filter) => filter !== value)
+        : [...prev, value],
+    );
+  };
+
+  // Derive the final list on the fly based on data, filters, and sort options.
+  // useMemo ensures this only recalculates when these specific dependencies change.
+  const displayedCountries = useMemo(() => {
+    let result = countries;
+
+    // 1. Apply Filters
+    if (filters.includes("independent")) {
+      result = result.filter((country) => country.independent);
+    }
+
+    if (filters.includes("unmember")) {
+      result = result.filter((country) => country.unMember);
+    }
+
+    // 2. Apply Sorting
+    // We create a shallow copy [...result] so we don't mutate the original array
+    result = [...result];
+    switch (sortBy) {
+      case "plh": // Population: Low to High
+        return result.sort((a, b) => a.population - b.population);
+      case "phl": // Population: High to Low
+        return result.sort((a, b) => b.population - a.population);
+      case "alh": // Area: Low to High
+        return result.sort((a, b) => a.area - b.area);
+      case "ahl": // Area: High to Low
+        return result.sort((a, b) => b.area - a.area);
+      case "naz": // Name: A to Z
+        return result.sort((a, b) =>
+          a.name.common.localeCompare(b.name.common),
+        );
+      case "nza": // Name: Z to A
+        return result.sort((a, b) =>
+          b.name.common.localeCompare(a.name.common),
+        );
+    }
+  }, [countries, filters, sortBy]);
+
+  return (
+    <div className="bg-[#1C1D1F] px-4 py-8 w-[95%] mx-auto rounded-2xl -mt-31 z-10 relative text-amber-50 lg:w-11/12 lg:px-8 lg:py-6">
+      <div className="lg:flex lg:items-center lg:justify-between">
+        <h2 className="font-semibold">
+          Found {displayedCountries.length} countries
+        </h2>
+        <div className="relative mt-8 lg:w-80 lg:mt-0">
+          <input
+            type="search"
+            placeholder="Search by Name, Region, Subregion"
+            className="min-w-full bg-[#282b30] py-3 pe-2 ps-10 text-sm rounded-xl font-semibold"
+          />
+          <img
+            src={searchIcon}
+            alt="Search Icon"
+            className="absolute top-1/2 transform -translate-y-1/2 left-2"
+          />
+        </div>
+      </div>
+
+      {/* Sidebar + Body */}
+      <div>
+        <aside>
+          <div className="mt-8">
+            <label htmlFor="" className="block text-sm font-semibold mb-2">
+              Sort by
+            </label>
+            <select
+              name=""
+              id=""
+              className="w-full border rounded-lg p-3 font-semibold bg-[#1c1d1f]"
+              onChange={handleSorting}
+            >
+              <option value="plh">Population (Low → High)</option>
+              <option value="alh">Area (Low → High)</option>
+              <option value="nza">Name (Z → A)</option>
+              <option value="phl">Population (High → Low)</option>
+              <option value="ahl">Area (High → Low)</option>
+              <option value="naz">Name (A → Z)</option>
+            </select>
+          </div>
+
+          <div className="mt-7">
+            <label htmlFor="" className="block text-sm font-semibold mb-2">
+              Region
+            </label>
+            <div className="flex flex-wrap gap-2">
+              <button className="font-semibold p-2 rounded-xl">Americas</button>
+              <button className="font-semibold p-2 rounded-xl">
+                Antarctic
+              </button>
+              <button className="font-semibold p-2 rounded-xl">Africa</button>
+              <button className="font-semibold p-2 rounded-xl">Asia</button>
+              <button className="font-semibold p-2 rounded-xl">Europe</button>
+              <button className="font-semibold p-2 rounded-xl">Oceania</button>
+            </div>
+          </div>
+
+          <div className="mt-8">
+            <span className="block text-sm font-semibold mb-2">Status</span>
+
+            <FilterCheckbox
+              label="Member of the United Nations"
+              value="unmember"
+              id="unmember"
+              onChange={handleFilters}
+              isChecked={filters.includes("unmember")}
+            />
+
+            <FilterCheckbox
+              label="Independent"
+              value="independent"
+              id="independent"
+              onChange={handleFilters}
+              isChecked={filters.includes("independent")}
+            />
+          </div>
+        </aside>
+
+        <CountriesList countries={displayedCountries} />
+      </div>
+    </div>
+  );
+};
+
+export default Body;
