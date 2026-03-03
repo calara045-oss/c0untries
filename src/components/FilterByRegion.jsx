@@ -19,7 +19,7 @@ const FilterByRegion = ({ region, isChecked, setRegionFilter }) => {
         onChange={handleChange}
       />
       <span
-        className={`font-semibold p-2 rounded-xl cursor-pointer ${isChecked ? "peer-checked:bg-[#282b30]" : "peer-checked:bg-[#1c1d1f]"}`}
+        className={`font-semibold p-2 rounded-xl cursor-pointer me-4 inline-block mb-4 ${isChecked ? "peer-checked:bg-[#282b30]" : "peer-checked:bg-[#1c1d1f]"}`}
       >
         {region}
       </span>

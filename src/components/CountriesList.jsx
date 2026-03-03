@@ -2,7 +2,7 @@ import React from "react";
 
 const CountriesList = ({ countries }) => {
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto grow">
       <table className="w-full mt-9 border-collapse">
         <thead className="border-b text-sm text-left">
           <tr>

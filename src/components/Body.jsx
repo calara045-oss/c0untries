@@ -104,8 +104,8 @@ const Body = () => {
       </div>
 
       {/* Sidebar + Body */}
-      <div>
-        <aside>
+      <div className="lg:flex lg:gap-8">
+        <aside className="lg:max-w-65">
           <div className="mt-8">
             <label
               htmlFor="sortCountries"
@@ -129,7 +129,7 @@ const Body = () => {
           </div>
 
           <div className="mt-7">
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap">
               <FilterByRegion
                 region="Americas"
                 isChecked={regionFilter.includes("Americas")}

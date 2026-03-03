@@ -4,7 +4,7 @@ import Body from "./components/Body";
 
 const App = () => {
   return (
-    <div className="pb-8">
+    <div className="pb-8 bg-[#1C1D1F] min-h-screen">
       <Header />
       <Body />
     </div>
